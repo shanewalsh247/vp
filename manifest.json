@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "VoicePrompt Tweaks",
+  "version": "1.0",
+  "description": "Adds flip (backwards + upside down), bold text, hide sidebar and fullscreen to VoicePrompt.",
+  "content_scripts": [
+    {
+      "matches": ["https://voiceprompt.live/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
