@@ -67,7 +67,7 @@
     '#vpTweaksBar input[type=range]{width:160px;height:30px}#vpTweaksBar input[type=checkbox]{width:22px;height:22px}}' +
     '</style>' +
     '<div class="vp-row"><button class="vp-go" data-k="start">▶ Start</button><button data-k="stop">■ Stop</button></div>' +
-    '<div class="vp-row"><span class="vp-title" data-k="min">Tweaks ▾</span>' +
+    '<div class="vp-row"><span class="vp-title" data-k="min">Tweaks v5 ▾</span>' +
     '<span><button data-k="side" title="Hide sidebar (H)">Sidebar</button> ' +
     '<button data-k="fs" title="Fullscreen (F)">Fullscreen</button></span></div>' +
     '<div class="vp-body" style="display:flex;flex-direction:column;gap:6px">' +
@@ -172,13 +172,15 @@
   });
 
   // ---------- while live, hide toolbar after 3s without mouse/touch ----------
-  var idle;
+  var idle, lastPointer = '';
+  document.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType; }, true);
   function wake() {
     bar.classList.remove('vp-idle');
     clearTimeout(idle);
     idle = setTimeout(function () {
-      // On touch screens :hover "sticks" after a tap, so only respect hover with a real mouse
-      var mouseOver = matchMedia('(hover: hover)').matches && bar.matches(':hover');
+      // On touch screens :hover "sticks" after a tap, so only respect hover when the
+      // last thing used was a real mouse (Samsung tablets report hover support via S Pen)
+      var mouseOver = lastPointer === 'mouse' && bar.matches(':hover');
       if ((live || document.fullscreenElement) && !mouseOver) bar.classList.add('vp-idle');
     }, 2500);
   }
