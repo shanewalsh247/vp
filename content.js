@@ -67,7 +67,7 @@
     '#vpTweaksBar input[type=range]{width:160px;height:30px}#vpTweaksBar input[type=checkbox]{width:22px;height:22px}}' +
     '</style>' +
     '<div class="vp-row"><button class="vp-go" data-k="start">▶ Start</button><button data-k="stop">■ Stop</button></div>' +
-    '<div class="vp-row"><span class="vp-title" data-k="min">Tweaks v5 ▾</span>' +
+    '<div class="vp-row"><span class="vp-title" data-k="min">Tweaks v6 ▾</span>' +
     '<span><button data-k="side" title="Hide sidebar (H)">Sidebar</button> ' +
     '<button data-k="fs" title="Fullscreen (F)">Fullscreen</button></span></div>' +
     '<div class="vp-body" style="display:flex;flex-direction:column;gap:6px">' +
@@ -130,9 +130,9 @@
   document.addEventListener('fullscreenchange', function () { syncUI(); wake(); });
 
   // ---------- "live" mode: hide sidebar + fullscreen on Start ----------
-  var live = false, sidebarBefore = false;
+  var live = false, running = false, sidebarBefore = false;
   function goLive() {
-    keepAwake(true);
+    keepAwake(true); running = true;
     setTimeout(wake, 0);
     if (!s.autoLive || live) return;
     live = true;
@@ -141,7 +141,7 @@
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
   }
   function endLive() {
-    keepAwake(false);
+    keepAwake(false); running = false;
     if (!live) return;
     live = false;
     s.hideSidebar = sidebarBefore; apply();
@@ -181,7 +181,7 @@
       // On touch screens :hover "sticks" after a tap, so only respect hover when the
       // last thing used was a real mouse (Samsung tablets report hover support via S Pen)
       var mouseOver = lastPointer === 'mouse' && bar.matches(':hover');
-      if ((live || document.fullscreenElement) && !mouseOver) bar.classList.add('vp-idle');
+      if ((running || live || document.fullscreenElement) && !mouseOver) bar.classList.add('vp-idle');
     }, 2500);
   }
   ['mousemove', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, wake, true); });
