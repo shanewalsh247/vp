@@ -133,6 +133,7 @@
   var live = false, sidebarBefore = false;
   function goLive() {
     keepAwake(true);
+    setTimeout(wake, 0);
     if (!s.autoLive || live) return;
     live = true;
     sidebarBefore = s.hideSidebar;
@@ -170,12 +171,14 @@
     if (!document.fullscreenElement && live) { live = false; s.hideSidebar = sidebarBefore; apply(); }
   });
 
-  // ---------- auto-hide toolbar after 3s without mouse/touch ----------
+  // ---------- while live, hide toolbar after 3s without mouse/touch ----------
   var idle;
   function wake() {
     bar.classList.remove('vp-idle');
     clearTimeout(idle);
-    idle = setTimeout(function () { if (!bar.matches(':hover')) bar.classList.add('vp-idle'); }, 3000);
+    idle = setTimeout(function () {
+      if ((live || document.fullscreenElement) && !bar.matches(':hover')) bar.classList.add('vp-idle');
+    }, 3000);
   }
   ['mousemove', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, wake, true); });
   wake();
