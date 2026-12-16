@@ -127,7 +127,7 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen().catch(function () {});
   }
-  document.addEventListener('fullscreenchange', syncUI);
+  document.addEventListener('fullscreenchange', function () { syncUI(); wake(); });
 
   // ---------- "live" mode: hide sidebar + fullscreen on Start ----------
   var live = false, sidebarBefore = false;
@@ -177,8 +177,10 @@
     bar.classList.remove('vp-idle');
     clearTimeout(idle);
     idle = setTimeout(function () {
-      if ((live || document.fullscreenElement) && !bar.matches(':hover')) bar.classList.add('vp-idle');
-    }, 3000);
+      // On touch screens :hover "sticks" after a tap, so only respect hover with a real mouse
+      var mouseOver = matchMedia('(hover: hover)').matches && bar.matches(':hover');
+      if ((live || document.fullscreenElement) && !mouseOver) bar.classList.add('vp-idle');
+    }, 2500);
   }
   ['mousemove', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, wake, true); });
   wake();
